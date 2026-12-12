@@ -1,0 +1,8 @@
+﻿.env
+vendor/
+*.log
+logs/
+.idea/
+.vscode/
+.DS_Store
+composer.lock
