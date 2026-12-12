@@ -53,7 +53,7 @@ final class TicketService
                     'tecnico_id' => 'El técnico no existe o está inactivo',
                 ]);
             }
-            if ($this->tecnicos->contarActivos($d['tecnico_id']) >= TecnicoService::MAX_CARGA) {
+            if (!(new TecnicoService($this->tecnicos))->tieneCapacidad($this->tecnicos->contarActivos($d['tecnico_id']))) {
                 throw new ConflictException(
                     'TECNICO_SIN_CAPACIDAD',
                     'El técnico ya tiene ' . TecnicoService::MAX_CARGA . ' tickets activos'

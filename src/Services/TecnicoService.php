@@ -21,4 +21,9 @@ final class TecnicoService
             'disponible' => (int) $t['carga'] < self::MAX_CARGA,
         ], $this->tecnicos->activosConCarga());
     }
+    
+    public function tieneCapacidad(int $cargaActual): bool
+    {
+         return $cargaActual < self::MAX_CARGA;
+    }
 }
