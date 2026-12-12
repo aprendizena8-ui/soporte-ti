@@ -3,28 +3,27 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
-use App\Services\TicketQueryService;
-use App\Services\TicketQueryService;
-use App\Services\TicketMapper;
-use App\Http\Controllers\TicketController;
-use App\Repositories\CategoriaRepository;
-use App\Repositories\TicketRepository;
-use App\Services\NumeroTicketService;
-use App\Services\SlaService;
-use App\Services\TicketService;
-use App\Validators\TicketValidator;
-use App\Http\Controllers\TecnicoController;
-use App\Repositories\TecnicoRepository;
-use App\Services\TecnicoService;
-use App\Http\Controllers\UsuarioController;
-use App\Repositories\UsuarioRepository;
-use App\Services\UsuarioService;
 use App\Config\Config;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Router;
 use App\Exceptions\ApiException;
+use App\Http\Controllers\TecnicoController;
+use App\Http\Controllers\TicketController;
+use App\Http\Controllers\UsuarioController;
 use App\Http\Middleware\ApiKeyMiddleware;
+use App\Repositories\CategoriaRepository;
+use App\Repositories\TecnicoRepository;
+use App\Repositories\TicketRepository;
+use App\Repositories\UsuarioRepository;
+use App\Services\NumeroTicketService;
+use App\Services\SlaService;
+use App\Services\TecnicoService;
+use App\Services\TicketMapper;
+use App\Services\TicketQueryService;
+use App\Services\TicketService;
+use App\Services\UsuarioService;
+use App\Validators\TicketValidator;
 
 // Nunca mostrar errores PHP al cliente
 ini_set('display_errors', '0');
@@ -40,35 +39,21 @@ try {
     $auth    = new ApiKeyMiddleware();
     $router  = new Router();
 
+    // Usuarios
     $usuarioController = new UsuarioController(new UsuarioService(new UsuarioRepository()));
     $router->get('/api/usuarios/{codigo}', [$usuarioController, 'show'], [$auth]);
+
+    // Técnicos
     $tecnicoController = new TecnicoController(new TecnicoService(new TecnicoRepository()));
     $router->get('/api/tecnicos', [$tecnicoController, 'index'], [$auth]);
-    $ticketRepo = new TicketRepository();
-    $ticketController = new TicketController(new TicketService(
-        $ticketRepo,
-        new UsuarioRepository(),
-        new TecnicoRepository(),
-        new CategoriaRepository(),
-        new TicketValidator(),
-        new NumeroTicketService($ticketRepo),
-        new SlaService()
-    ));
+
+    // Tickets
     $ticketRepo = new TicketRepository();
     $sla        = new SlaService();
     $mapper     = new TicketMapper($sla);
-    $ticketController = new TicketController(new TicketService(
-        $ticketRepo,
-        new UsuarioRepository(),
-        new TecnicoRepository(),
-        new CategoriaRepository(),
-        new TicketValidator(),
-        new NumeroTicketService($ticketRepo),
-        $sla,
-        $mapper
-    ));
+
     $ticketController = new TicketController(
-    new TicketService(
+        new TicketService(
             $ticketRepo,
             new UsuarioRepository(),
             new TecnicoRepository(),
@@ -82,9 +67,7 @@ try {
     );
     $router->get('/api/tickets', [$ticketController, 'index'], [$auth]);
     $router->post('/api/tickets', [$ticketController, 'store'], [$auth]);
-    $router->post('/api/tickets', [$ticketController, 'store'], [$auth]);
     $router->get('/api/tickets/{numero}', [$ticketController, 'show'], [$auth]);
-    // Las rutas reales se registran aquí en las próximas ramas
 
     $router->dispatch($request);
 } catch (ApiException $e) {
