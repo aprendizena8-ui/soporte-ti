@@ -1,0 +1,7 @@
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_URI} ^/api
+RewriteRule ^ index.php [QSA,L]
+# Evita listar directorios y oculta la firma del servidor en errores
+Options -Indexes
+ServerSignature Off

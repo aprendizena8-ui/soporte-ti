@@ -1,0 +1,39 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use App\Config\Config;
+use App\Core\Request;
+use App\Core\Response;
+use App\Core\Router;
+use App\Exceptions\ApiException;
+use App\Http\Middleware\ApiKeyMiddleware;
+
+// Nunca mostrar errores PHP al cliente
+ini_set('display_errors', '0');
+error_reporting(E_ALL);
+
+$rootDir = dirname(__DIR__);
+
+try {
+    Config::load($rootDir . '/.env');
+    date_default_timezone_set(Config::get('APP_TIMEZONE', 'America/Bogota'));
+
+    $request = Request::capture();
+    $auth    = new ApiKeyMiddleware();
+    $router  = new Router();
+
+    // Ruta de prueba (se elimina cuando existan las reales)
+    $router->get('/api/ping', fn (Request $r, array $p) => Response::json(['data' => ['ok' => true]]), [$auth]);
+
+    // Las rutas reales se registran aquí en las próximas ramas
+
+    $router->dispatch($request);
+} catch (ApiException $e) {
+    Response::error($e->errorCode(), $e->getMessage(), $e->status(), $e->fields());
+} catch (Throwable $e) {
+    // Detalle solo al log del servidor, nunca al cliente
+    error_log(sprintf("[%s] %s in %s:%d\n", date('c'), $e->getMessage(), $e->getFile(), $e->getLine()), 3, $rootDir . '/logs/app.log');
+    Response::error('ERROR_INTERNO', 'Ocurrió un error interno. Intente nuevamente.', 500);
+}
