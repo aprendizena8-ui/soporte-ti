@@ -16,11 +16,14 @@ use App\Repositories\CategoriaRepository;
 use App\Repositories\TecnicoRepository;
 use App\Repositories\TicketRepository;
 use App\Repositories\UsuarioRepository;
+use App\Services\EstadoService;
 use App\Services\NumeroTicketService;
 use App\Services\SlaService;
 use App\Services\TecnicoService;
+use App\Services\TicketEstadoService;
 use App\Services\TicketMapper;
 use App\Services\TicketQueryService;
+use App\Services\TicketReasignacionService;
 use App\Services\TicketService;
 use App\Services\UsuarioService;
 use App\Validators\TicketValidator;
@@ -63,11 +66,15 @@ try {
             $sla,
             $mapper
         ),
-        new TicketQueryService($ticketRepo, $mapper)
+        new TicketQueryService($ticketRepo, $mapper),
+        new TicketEstadoService($ticketRepo, new EstadoService()),
+        new TicketReasignacionService($ticketRepo, new TecnicoRepository())
     );
     $router->get('/api/tickets', [$ticketController, 'index'], [$auth]);
     $router->post('/api/tickets', [$ticketController, 'store'], [$auth]);
     $router->get('/api/tickets/{numero}', [$ticketController, 'show'], [$auth]);
+    $router->patch('/api/tickets/{numero}/estado', [$ticketController, 'cambiarEstado'], [$auth]);
+    $router->patch('/api/tickets/{numero}/tecnico', [$ticketController, 'reasignar'], [$auth]);
 
     $router->dispatch($request);
 } catch (ApiException $e) {
