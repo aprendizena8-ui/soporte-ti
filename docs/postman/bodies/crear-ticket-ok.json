@@ -1,0 +1,7 @@
+{
+  "usuario_codigo": "USR001",
+  "categoria_id": 3,
+  "descripcion": "No hay conexion de red en toda la oficina de contabilidad",
+  "prioridad": "Alta",
+  "tecnico_id": 3
+}
