@@ -86,6 +86,8 @@ $config = ['apiKey' => (string) Config::get('API_KEY', '')];
   <script>window.APP_CONFIG = <?= json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
   <script src="/assets/js/api.js"></script>
   <script src="/assets/js/util.js"></script>
+  <script src="/assets/js/formulario.js"></script>
+  <script>Formulario.init();</script>
   <!-- Los scripts propios se agregan aquí, uno por commit -->
 </body>
 </html>
