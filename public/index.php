@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use App\Services\TicketMapper;
 use App\Http\Controllers\TicketController;
 use App\Repositories\CategoriaRepository;
 use App\Repositories\TicketRepository;
@@ -50,6 +51,19 @@ try {
         new TicketValidator(),
         new NumeroTicketService($ticketRepo),
         new SlaService()
+    ));
+    $ticketRepo = new TicketRepository();
+    $sla        = new SlaService();
+    $mapper     = new TicketMapper($sla);
+    $ticketController = new TicketController(new TicketService(
+        $ticketRepo,
+        new UsuarioRepository(),
+        new TecnicoRepository(),
+        new CategoriaRepository(),
+        new TicketValidator(),
+        new NumeroTicketService($ticketRepo),
+        $sla,
+        $mapper
     ));
     $router->post('/api/tickets', [$ticketController, 'store'], [$auth]);
     // Las rutas reales se registran aquí en las próximas ramas
