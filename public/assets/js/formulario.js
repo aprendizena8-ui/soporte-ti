@@ -90,11 +90,12 @@ const Formulario = (() => {
     }, 400);
   }
 
-  async function abrir() {
+    async function abrir() {
     render();
     usuarioValido = false;
     modal = modal || new bootstrap.Modal(el('modal-ticket'));
     modal.show();
+
     try {
       const { data: cats } = await Api.categorias();
       el('t-categoria').innerHTML = '<option value="">Seleccione…</option>' +
@@ -102,7 +103,21 @@ const Formulario = (() => {
     } catch (e) {
       Util.alerta(e.message);
     }
-  }
+
+    try {
+      const { data: tecs } = await Api.tecnicos();
+      const sugerido = tecs.find((t) => t.disponible);
+      el('t-tecnico').innerHTML = tecs.map((t) => {
+        const lleno = !t.disponible;
+        const etiqueta = `${t.nombre} · ${t.carga}/${t.max_carga} tickets activos` +
+          (lleno ? ' (sin cupo)' : (sugerido && t.id === sugerido.id ? ' · sugerido' : ''));
+        return `<option value="${Util.escapeHtml(t.id)}"${lleno ? ' disabled' : ''}` +
+          `${sugerido && t.id === sugerido.id ? ' selected' : ''}>${Util.escapeHtml(etiqueta)}</option>`;
+      }).join('');
+    } catch (e) {
+      Util.alerta(e.message);
+    }
+  }   // <-- esta llave cierra abrir(), y debe estar DESPUÉS del segundo try/catch
 
   async function guardar() { /* se completa en el commit 3 */ }
 
