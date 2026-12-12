@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use App\Services\TicketReasignacionService;
 use App\Services\TicketEstadoService;
 use App\Services\EstadoService;
 use App\Config\Config;
@@ -71,12 +72,15 @@ try {
     $ticketController = new TicketController(
         new TicketService(/* igual que antes */),
         new TicketQueryService($ticketRepo, $mapper),
+        new TicketReasignacionService($ticketRepo,
+        new TecnicoRepository())
         $estadoService
     );
     $router->patch('/api/tickets/{numero}/estado', [$ticketController, 'cambiarEstado'], [$auth]);
     $router->get('/api/tickets', [$ticketController, 'index'], [$auth]);
     $router->post('/api/tickets', [$ticketController, 'store'], [$auth]);
     $router->get('/api/tickets/{numero}', [$ticketController, 'show'], [$auth]);
+    $router->patch('/api/tickets/{numero}/tecnico', [$ticketController, 'reasignar'], [$auth]);
 
     $router->dispatch($request);
 } catch (ApiException $e) {

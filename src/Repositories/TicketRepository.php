@@ -148,6 +148,11 @@ final class TicketRepository
         );
         $stmt->execute(['e' => $estado, 's' => $solucion, 'c' => $cerradoEn, 'id' => $id]);
     }
+    public function actualizarTecnico(int $id, int $tecnicoId): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE tickets SET tecnico_id = :tec WHERE id = :id');
+        $stmt->execute(['tec' => $tecnicoId, 'id' => $id]);
+    }
 
 
 }
