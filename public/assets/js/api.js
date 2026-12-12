@@ -47,5 +47,6 @@ const Api = (() => {
     crearTicket:  (datos)         => request('POST', '/api/tickets', datos),
     cambiarEstado:(numero, datos) => request('PATCH', '/api/tickets/' + encodeURIComponent(numero) + '/estado', datos),
     reasignar:    (numero, datos) => request('PATCH', '/api/tickets/' + encodeURIComponent(numero) + '/tecnico', datos),
+    resumen:      ()              => request('GET', '/api/resumen'),
   };
 })();

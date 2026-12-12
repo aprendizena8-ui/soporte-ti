@@ -131,7 +131,7 @@ final class TicketRepository
         return $stmt->fetchAll();
     }
 
-     /** Bloquea la fila del ticket hasta el commit. Usar dentro de una transacción. */
+    /** Bloquea la fila del ticket hasta el commit. Usar dentro de una transacción. */
     public function bloquearPorNumero(string $numero): ?array
     {
         $stmt = $this->pdo->prepare('SELECT id, estado, tecnico_id FROM tickets WHERE numero = :n FOR UPDATE');
@@ -148,11 +148,28 @@ final class TicketRepository
         );
         $stmt->execute(['e' => $estado, 's' => $solucion, 'c' => $cerradoEn, 'id' => $id]);
     }
+
     public function actualizarTecnico(int $id, int $tecnicoId): void
     {
         $stmt = $this->pdo->prepare('UPDATE tickets SET tecnico_id = :tec WHERE id = :id');
         $stmt->execute(['tec' => $tecnicoId, 'id' => $id]);
     }
 
+    /** @return array<string,int> */
+    public function conteoPorEstado(): array
+    {
+        $rows = $this->pdo->query('SELECT estado, COUNT(*) AS total FROM tickets GROUP BY estado')->fetchAll();
+        $out = ['ABIERTO' => 0, 'EN CURSO' => 0, 'CERRADO' => 0];
+        foreach ($rows as $r) {
+            $out[$r['estado']] = (int) $r['total'];
+        }
+        return $out;
+    }
 
+    public function contarVencidos(string $ahora): int
+    {
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) FROM tickets WHERE estado <> 'CERRADO' AND vence_en < :ahora");
+        $stmt->execute(['ahora' => $ahora]);
+        return (int) $stmt->fetchColumn();
+    }
 }

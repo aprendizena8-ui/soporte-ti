@@ -88,6 +88,10 @@ $config = ['apiKey' => (string) Config::get('API_KEY', '')];
   <script src="/assets/js/util.js"></script>
   <script src="/assets/js/formulario.js"></script>
   <script>Formulario.init();</script>
+  <script src="/assets/js/tickets.js"></script>
+  <script>Tickets.init();</script>
+  <script src="/assets/js/tablero.js"></script>
+  <script>Tablero.init();</script>
   <!-- Los scripts propios se agregan aquí, uno por commit -->
 </body>
 </html>

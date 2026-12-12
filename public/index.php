@@ -28,6 +28,8 @@ use App\Services\TicketReasignacionService;
 use App\Services\TicketService;
 use App\Services\UsuarioService;
 use App\Validators\TicketValidator;
+use App\Http\Controllers\ResumenController;
+use App\Services\ResumenService;
 
 // Nunca mostrar errores PHP al cliente
 ini_set('display_errors', '0');
@@ -91,7 +93,9 @@ try {
     $router->get('/api/tickets/{numero}', [$ticketController, 'show'], [$auth]);
     $router->patch('/api/tickets/{numero}/estado', [$ticketController, 'cambiarEstado'], [$auth]);
     $router->patch('/api/tickets/{numero}/tecnico', [$ticketController, 'reasignar'], [$auth]);
-
+        // Resumen
+    $resumenController = new ResumenController(new ResumenService($ticketRepo, new TecnicoRepository()));
+    $router->get('/api/resumen', [$resumenController, 'index'], [$auth]);
     $router->dispatch($request);
 } catch (ApiException $e) {
     Response::error($e->errorCode(), $e->getMessage(), $e->status(), $e->fields());
