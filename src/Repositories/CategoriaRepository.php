@@ -19,4 +19,9 @@ final class CategoriaRepository
         $stmt->execute(['id' => $id]);
         return (bool) $stmt->fetchColumn();
     }
+        public function todas(): array
+    {
+        $stmt = $this->pdo->query('SELECT id, nombre FROM categorias ORDER BY id');
+        return $stmt->fetchAll();
+    }
 }

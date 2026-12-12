@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Core\Router;
 use App\Exceptions\ApiException;
 use App\Http\Controllers\TecnicoController;
+use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Middleware\ApiKeyMiddleware;
@@ -49,6 +50,10 @@ try {
     // Técnicos
     $tecnicoController = new TecnicoController(new TecnicoService(new TecnicoRepository()));
     $router->get('/api/tecnicos', [$tecnicoController, 'index'], [$auth]);
+
+    // Categorías
+    $categoriaController = new CategoriaController(new CategoriaRepository());
+    $router->get('/api/categorias', [$categoriaController, 'index'], [$auth]);
 
     // Tickets
     $ticketRepo = new TicketRepository();
