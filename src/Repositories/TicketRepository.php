@@ -18,6 +18,10 @@ final class TicketRepository
         return $this->pdo;
     }
 
+    /**
+     * Debe llamarse DENTRO de una transacción abierta.
+     * La fila del año queda bloqueada hasta el commit.
+     */
     public function siguienteConsecutivo(int $anio): int
     {
         $stmt = $this->pdo->prepare(
@@ -55,8 +59,9 @@ final class TicketRepository
     public function findByNumero(string $numero): ?array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT k.numero, u.nombre AS usuario, c.nombre AS categoria, k.prioridad,
-                    t.nombre AS tecnico, k.estado, k.creado_en, k.vence_en
+            'SELECT k.id, k.numero, u.codigo AS usuario_codigo, u.nombre AS usuario, u.cargo, u.area,
+                    c.nombre AS categoria, k.descripcion, k.prioridad, t.nombre AS tecnico,
+                    k.estado, k.solucion, k.creado_en, k.vence_en, k.cerrado_en
              FROM tickets k
              JOIN usuarios u   ON u.id = k.usuario_id
              JOIN categorias c ON c.id = k.categoria_id
@@ -86,9 +91,9 @@ final class TicketRepository
 
         $sqlWhere = $where === [] ? '' : 'WHERE ' . implode(' AND ', $where);
         $from = 'FROM tickets k
-             JOIN usuarios u   ON u.id = k.usuario_id
-             JOIN categorias c ON c.id = k.categoria_id
-             JOIN tecnicos t   ON t.id = k.tecnico_id';
+                 JOIN usuarios u   ON u.id = k.usuario_id
+                 JOIN categorias c ON c.id = k.categoria_id
+                 JOIN tecnicos t   ON t.id = k.tecnico_id';
 
         $stmt = $this->pdo->prepare("SELECT COUNT(*) $from $sqlWhere");
         $stmt->execute($params);
@@ -96,10 +101,10 @@ final class TicketRepository
 
         $stmt = $this->pdo->prepare(
             "SELECT k.numero, u.nombre AS usuario, c.nombre AS categoria, k.prioridad,
-                t.nombre AS tecnico, k.estado, k.creado_en, k.vence_en
-            $from $sqlWhere
-            ORDER BY k.creado_en DESC, k.id DESC
-            LIMIT :limit OFFSET :offset"
+                    t.nombre AS tecnico, k.estado, k.creado_en, k.vence_en
+             $from $sqlWhere
+             ORDER BY k.creado_en DESC, k.id DESC
+             LIMIT :limit OFFSET :offset"
         );
         foreach ($params as $k => $v) {
             $stmt->bindValue(':' . $k, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR);
@@ -110,35 +115,19 @@ final class TicketRepository
 
         return ['rows' => $stmt->fetchAll(), 'total' => $total];
     }
-    public function findByNumero(string $numero): ?array
-    {
-        $stmt = $this->pdo->prepare(
-        'SELECT k.id, k.numero, u.codigo AS usuario_codigo, u.nombre AS usuario, u.cargo, u.area,
-                c.nombre AS categoria, k.descripcion, k.prioridad, t.nombre AS tecnico,
-                k.estado, k.solucion, k.creado_en, k.vence_en, k.cerrado_en
-         FROM tickets k
-         JOIN usuarios u   ON u.id = k.usuario_id
-         JOIN categorias c ON c.id = k.categoria_id
-         JOIN tecnicos t   ON t.id = k.tecnico_id
-         WHERE k.numero = :numero'
-        );
-        $stmt->execute(['numero' => $numero]);
-        $row = $stmt->fetch();
-        return $row ?: null;
-    }
 
     public function historialDe(int $ticketId): array
     {
         $stmt = $this->pdo->prepare(
             'SELECT h.creado_en, h.estado_anterior, h.estado_nuevo,
-                ta.nombre AS tecnico_anterior, tn.nombre AS tecnico_nuevo, h.observacion
-            FROM ticket_historial h
-            LEFT JOIN tecnicos ta ON ta.id = h.tecnico_anterior_id
-            LEFT JOIN tecnicos tn ON tn.id = h.tecnico_nuevo_id
-            WHERE h.ticket_id = :id
-            ORDER BY h.creado_en ASC, h.id ASC'
-         ); 
-       $stmt->execute(['id' => $ticketId]);
-       return $stmt->fetchAll();
+                    ta.nombre AS tecnico_anterior, tn.nombre AS tecnico_nuevo, h.observacion
+             FROM ticket_historial h
+             LEFT JOIN tecnicos ta ON ta.id = h.tecnico_anterior_id
+             LEFT JOIN tecnicos tn ON tn.id = h.tecnico_nuevo_id
+             WHERE h.ticket_id = :id
+             ORDER BY h.creado_en ASC, h.id ASC'
+        );
+        $stmt->execute(['id' => $ticketId]);
+        return $stmt->fetchAll();
     }
 }
