@@ -90,7 +90,56 @@ const Formulario = (() => {
     }, 400);
   }
 
-    async function abrir() {
+  function limpiarErrores() {
+    el('form-errores').innerHTML = '';
+    document.querySelectorAll('#modal-ticket .is-invalid').forEach((n) => n.classList.remove('is-invalid'));
+    document.querySelectorAll('#modal-ticket .invalid-feedback').forEach((n) => { n.textContent = ''; });
+  }
+
+  async function guardar() {
+    limpiarErrores();
+    if (!usuarioValido) return;
+
+    const cat = el('t-categoria').value;
+    const tec = el('t-tecnico').value;
+    const datos = {
+      usuario_codigo: el('t-codigo').value.trim(),
+      categoria_id:   cat === '' ? null : parseInt(cat, 10),
+      descripcion:    el('t-descripcion').value,
+      prioridad:      el('t-prioridad').value,
+      tecnico_id:     tec === '' ? null : parseInt(tec, 10),
+    };
+
+    const btn = el('t-guardar');
+    btn.disabled = true;
+    try {
+      const { data } = await Api.crearTicket(datos);
+      modal.hide();
+      Util.alerta('Ticket ' + data.numero + ' registrado', 'success');
+      document.dispatchEvent(new CustomEvent('tickets:cambio'));
+    } catch (e) {
+      const campos = {
+        usuario_codigo: 't-codigo', categoria_id: 't-categoria', prioridad: 't-prioridad',
+        descripcion: 't-descripcion', tecnico_id: 't-tecnico',
+      };
+      let mostrados = 0;
+      Object.entries(e.fields || {}).forEach(([campo, msg]) => {
+        const input = campos[campo] && el(campos[campo]);
+        const fb = el('err-' + campo);
+        if (input && fb) {
+          input.classList.add('is-invalid');
+          fb.textContent = msg;
+          mostrados++;
+        }
+      });
+      if (mostrados === 0) {
+        el('form-errores').innerHTML = '<div class="alert alert-danger">' + Util.escapeHtml(e.message) + '</div>';
+      }
+      btn.disabled = false;
+    }
+  }
+
+  async function abrir() {
     render();
     usuarioValido = false;
     modal = modal || new bootstrap.Modal(el('modal-ticket'));
@@ -117,9 +166,7 @@ const Formulario = (() => {
     } catch (e) {
       Util.alerta(e.message);
     }
-  }   // <-- esta llave cierra abrir(), y debe estar DESPUÉS del segundo try/catch
-
-  async function guardar() { /* se completa en el commit 3 */ }
+  }
 
   function init() {
     el('btn-nuevo').addEventListener('click', abrir);
