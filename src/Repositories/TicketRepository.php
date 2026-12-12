@@ -67,4 +67,47 @@ final class TicketRepository
         $row = $stmt->fetch();
         return $row ?: null;
     }
+
+    /** @return array{rows: array, total: int} */
+    public function listar(array $f, int $page, int $perPage): array
+    {
+        $where  = [];
+        $params = [];
+
+        if ($f['estado'] !== null)    { $where[] = 'k.estado = :estado';       $params['estado']    = $f['estado']; }
+        if ($f['prioridad'] !== null) { $where[] = 'k.prioridad = :prioridad'; $params['prioridad'] = $f['prioridad']; }
+        if ($f['tecnico'] !== null)   { $where[] = 'k.tecnico_id = :tecnico';  $params['tecnico']   = $f['tecnico']; }
+        if ($f['q'] !== null) {
+            $like = '%' . addcslashes($f['q'], '%_\\') . '%';
+            $where[] = '(k.numero LIKE :q1 OR u.nombre LIKE :q2)';
+            $params['q1'] = $like;
+            $params['q2'] = $like;
+        }
+
+        $sqlWhere = $where === [] ? '' : 'WHERE ' . implode(' AND ', $where);
+        $from = 'FROM tickets k
+             JOIN usuarios u   ON u.id = k.usuario_id
+             JOIN categorias c ON c.id = k.categoria_id
+             JOIN tecnicos t   ON t.id = k.tecnico_id';
+
+        $stmt = $this->pdo->prepare("SELECT COUNT(*) $from $sqlWhere");
+        $stmt->execute($params);
+        $total = (int) $stmt->fetchColumn();
+
+        $stmt = $this->pdo->prepare(
+            "SELECT k.numero, u.nombre AS usuario, c.nombre AS categoria, k.prioridad,
+                t.nombre AS tecnico, k.estado, k.creado_en, k.vence_en
+            $from $sqlWhere
+            ORDER BY k.creado_en DESC, k.id DESC
+            LIMIT :limit OFFSET :offset"
+        );
+        foreach ($params as $k => $v) {
+            $stmt->bindValue(':' . $k, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return ['rows' => $stmt->fetchAll(), 'total' => $total];
+    }
 }
