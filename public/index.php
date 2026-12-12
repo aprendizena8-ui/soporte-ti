@@ -3,6 +3,13 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use App\Http\Controllers\TicketController;
+use App\Repositories\CategoriaRepository;
+use App\Repositories\TicketRepository;
+use App\Services\NumeroTicketService;
+use App\Services\SlaService;
+use App\Services\TicketService;
+use App\Validators\TicketValidator;
 use App\Http\Controllers\TecnicoController;
 use App\Repositories\TecnicoRepository;
 use App\Services\TecnicoService;
@@ -34,6 +41,17 @@ try {
     $router->get('/api/usuarios/{codigo}', [$usuarioController, 'show'], [$auth]);
     $tecnicoController = new TecnicoController(new TecnicoService(new TecnicoRepository()));
     $router->get('/api/tecnicos', [$tecnicoController, 'index'], [$auth]);
+    $ticketRepo = new TicketRepository();
+    $ticketController = new TicketController(new TicketService(
+        $ticketRepo,
+        new UsuarioRepository(),
+        new TecnicoRepository(),
+        new CategoriaRepository(),
+        new TicketValidator(),
+        new NumeroTicketService($ticketRepo),
+        new SlaService()
+    ));
+    $router->post('/api/tickets', [$ticketController, 'store'], [$auth]);
     // Las rutas reales se registran aquí en las próximas ramas
 
     $router->dispatch($request);
