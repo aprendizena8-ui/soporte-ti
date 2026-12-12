@@ -3,6 +3,12 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use App\Http\Controllers\TecnicoController;
+use App\Repositories\TecnicoRepository;
+use App\Services\TecnicoService;
+use App\Http\Controllers\UsuarioController;
+use App\Repositories\UsuarioRepository;
+use App\Services\UsuarioService;
 use App\Config\Config;
 use App\Core\Request;
 use App\Core\Response;
@@ -24,9 +30,10 @@ try {
     $auth    = new ApiKeyMiddleware();
     $router  = new Router();
 
-    // Ruta de prueba (se elimina cuando existan las reales)
-    $router->get('/api/ping', fn (Request $r, array $p) => Response::json(['data' => ['ok' => true]]), [$auth]);
-
+    $usuarioController = new UsuarioController(new UsuarioService(new UsuarioRepository()));
+    $router->get('/api/usuarios/{codigo}', [$usuarioController, 'show'], [$auth]);
+    $tecnicoController = new TecnicoController(new TecnicoService(new TecnicoRepository()));
+    $router->get('/api/tecnicos', [$tecnicoController, 'index'], [$auth]);
     // Las rutas reales se registran aquí en las próximas ramas
 
     $router->dispatch($request);
