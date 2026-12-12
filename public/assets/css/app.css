@@ -1,0 +1,3 @@
+tbody tr { cursor: pointer; }
+.sla-vencido { background-color: #f8d7da; }
+.sla-por-vencer { background-color: #fff3cd; }
