@@ -46,11 +46,36 @@ final class TicketEstadoService
             if ($t === null) {
                 throw new NotFoundException('El ticket no existe');
             }
+
+            // 1) Primero la transición (409)
             $this->estados->validarTransicion($t['estado'], $nuevo);
 
-            $ahora = date('Y-m-d H:i:s');
-            $this->tickets->actualizarEstado((int) $t['id'], $nuevo, null, null);
-            $this->tickets->insertarHistorial((int) $t['id'], $t['estado'], $nuevo, null, null, $obs, $ahora);
+            // 2) Luego la solución obligatoria al cerrar (422)
+            $solucion = null;
+            if ($nuevo === 'CERRADO') {
+                $solucion = isset($body['solucion']) && is_string($body['solucion'])
+                    ? trim($body['solucion']) : '';
+                $len = mb_strlen($solucion);
+                if ($len < 10 || $len > 1000) {
+                    throw new ValidationException('Los datos enviados no son válidos', [
+                        'solucion' => 'Para cerrar debe registrar la solución aplicada (10 a 1000 caracteres)',
+                    ]);
+                }
+            }
+
+            $ahora   = date('Y-m-d H:i:s');
+            $cerrado = $nuevo === 'CERRADO' ? $ahora : null;
+
+            $this->tickets->actualizarEstado((int) $t['id'], $nuevo, $solucion, $cerrado);
+            $this->tickets->insertarHistorial(
+                (int) $t['id'],
+                $t['estado'],
+                $nuevo,
+                null,
+                null,
+                $obs ?? ($solucion !== null ? mb_substr($solucion, 0, 500) : null),
+                $ahora
+            );
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) {
