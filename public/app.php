@@ -94,6 +94,7 @@ $config = ['apiKey' => (string) Config::get('API_KEY', '')];
   <script>Tablero.init();</script>
   <script src="/assets/js/detalle.js"></script>
   <script>Detalle.init();</script>
+  <script src="/assets/js/acciones.js"></script>
   <!-- Los scripts propios se agregan aquí, uno por commit -->
 </body>
 </html>
