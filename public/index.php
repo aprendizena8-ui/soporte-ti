@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use App\Services\TicketEstadoService;
+use App\Services\EstadoService;
 use App\Config\Config;
 use App\Core\Request;
 use App\Core\Response;
@@ -65,6 +67,13 @@ try {
         ),
         new TicketQueryService($ticketRepo, $mapper)
     );
+    $estadoService = new TicketEstadoService($ticketRepo, new EstadoService());
+    $ticketController = new TicketController(
+        new TicketService(/* igual que antes */),
+        new TicketQueryService($ticketRepo, $mapper),
+        $estadoService
+    );
+    $router->patch('/api/tickets/{numero}/estado', [$ticketController, 'cambiarEstado'], [$auth]);
     $router->get('/api/tickets', [$ticketController, 'index'], [$auth]);
     $router->post('/api/tickets', [$ticketController, 'store'], [$auth]);
     $router->get('/api/tickets/{numero}', [$ticketController, 'show'], [$auth]);

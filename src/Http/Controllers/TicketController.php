@@ -28,4 +28,9 @@ final class TicketController
     {
         Response::json(['data' => $this->queries->detalle($params['numero'])]);
     }
+    public function cambiarEstado(Request $request, array $params): void
+    {
+        $this->estados->cambiarEstado($params['numero'], $request->json());
+     Response::json(['data' => $this->queries->detalle($params['numero'])]);
+    }
 }

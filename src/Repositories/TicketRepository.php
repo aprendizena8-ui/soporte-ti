@@ -130,4 +130,24 @@ final class TicketRepository
         $stmt->execute(['id' => $ticketId]);
         return $stmt->fetchAll();
     }
+
+     /** Bloquea la fila del ticket hasta el commit. Usar dentro de una transacción. */
+    public function bloquearPorNumero(string $numero): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT id, estado, tecnico_id FROM tickets WHERE numero = :n FOR UPDATE');
+        $stmt->execute(['n' => $numero]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    public function actualizarEstado(int $id, string $estado, ?string $solucion, ?string $cerradoEn): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE tickets SET estado = :e, solucion = COALESCE(:s, solucion), cerrado_en = COALESCE(:c, cerrado_en)
+             WHERE id = :id'
+        );
+        $stmt->execute(['e' => $estado, 's' => $solucion, 'c' => $cerradoEn, 'id' => $id]);
+    }
+
+
 }
