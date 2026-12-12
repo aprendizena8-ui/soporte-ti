@@ -34,6 +34,17 @@ ini_set('display_errors', '0');
 error_reporting(E_ALL);
 
 $rootDir = dirname(__DIR__);
+// Todo lo que no sea /api: archivos estáticos o la página de la SPA
+$uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+if (!str_starts_with($uriPath, '/api')) {
+    if (PHP_SAPI === 'cli-server' && $uriPath !== '/' && is_file(__DIR__ . $uriPath)) {
+        return false; // el servidor embebido sirve el archivo tal cual
+    }
+    if ($uriPath === '/') {
+        require __DIR__ . '/app.php';
+        exit;
+    }
+}
 
 try {
     Config::load($rootDir . '/.env');

@@ -5,3 +5,4 @@ RewriteRule ^ index.php [QSA,L]
 # Evita listar directorios y oculta la firma del servidor en errores
 Options -Indexes
 ServerSignature Off
+DirectoryIndex app.php
