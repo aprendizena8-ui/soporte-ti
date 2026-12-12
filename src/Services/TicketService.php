@@ -20,7 +20,8 @@ final class TicketService
         private CategoriaRepository $categorias,
         private TicketValidator $validator,
         private NumeroTicketService $numeros,
-        private SlaService $sla
+        private SlaService $sla,
+        private TicketMapper $mapper
     ) {}
 
     public function crear(?array $body): array
@@ -82,6 +83,6 @@ final class TicketService
             throw $e;
         }
 
-        return $this->tickets->findByNumero($numero);
+        return $this->mapper->resumen($this->tickets->findByNumero($numero));
     }
 }
