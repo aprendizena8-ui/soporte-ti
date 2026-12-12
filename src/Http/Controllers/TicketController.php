@@ -24,4 +24,8 @@ final class TicketController
     {
         Response::json(['data' => $this->service->crear($request->json())], 201);
     }
+    public function show(Request $request, array $params): void
+    {
+        Response::json(['data' => $this->queries->detalle($params['numero'])]);
+    }
 }

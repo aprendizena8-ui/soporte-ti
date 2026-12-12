@@ -29,4 +29,24 @@ final class TicketMapper
             'sla'       => $this->sla->indicador($r['estado'], $creado, $vence, new \DateTimeImmutable('now')),
         ];
     }
+
+    public function detalle(array $r, array $historial): array
+    {
+        return $this->resumen($r) + [
+            'usuario_codigo' => $r['usuario_codigo'],
+            'cargo'          => $r['cargo'],
+            'area'           => $r['area'],
+            'descripcion'    => $r['descripcion'],
+            'solucion'       => $r['solucion'],
+            'cerrado'        => self::iso($r['cerrado_en']),
+            'historial'      => array_map(static fn (array $h): array => [
+                'fecha'            => self::iso($h['creado_en']),
+                'estado_anterior'  => $h['estado_anterior'],
+                'estado_nuevo'     => $h['estado_nuevo'],
+                'tecnico_anterior' => $h['tecnico_anterior'],
+                'tecnico_nuevo'    => $h['tecnico_nuevo'],
+                'observacion'      => $h['observacion'],
+            ], $historial),
+        ];
+    }
 }

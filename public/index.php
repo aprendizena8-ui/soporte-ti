@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Services\TicketQueryService;
+use App\Services\TicketQueryService;
 use App\Services\TicketMapper;
 use App\Http\Controllers\TicketController;
 use App\Repositories\CategoriaRepository;
@@ -82,6 +83,7 @@ try {
     $router->get('/api/tickets', [$ticketController, 'index'], [$auth]);
     $router->post('/api/tickets', [$ticketController, 'store'], [$auth]);
     $router->post('/api/tickets', [$ticketController, 'store'], [$auth]);
+    $router->get('/api/tickets/{numero}', [$ticketController, 'show'], [$auth]);
     // Las rutas reales se registran aquí en las próximas ramas
 
     $router->dispatch($request);

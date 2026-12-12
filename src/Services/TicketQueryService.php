@@ -74,4 +74,16 @@ final class TicketQueryService
         $v = trim($v);
         return $v === '' ? null : $v;
     }
+
+     public function detalle(string $numero): array
+    {
+        if (!preg_match('/^TK-\d{4}-\d{6}$/', $numero)) {
+            throw new NotFoundException('El ticket no existe');
+        }
+        $ticket = $this->tickets->findByNumero($numero);
+        if ($ticket === null) {
+            throw new NotFoundException('El ticket no existe');
+        }
+        return $this->mapper->detalle($ticket, $this->tickets->historialDe((int) $ticket['id']));
+    }
 }
